@@ -9,6 +9,7 @@ use App\Models\Application;
 use App\Models\Evaluation;
 use App\Models\Evaluator;
 use App\Models\User;
+use Carbon\Carbon;
 use DomainException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -185,6 +186,40 @@ class EvaluationService
         }
 
         return $items;
+    }
+
+    /**
+     * Summary counts for the evaluator report within the date range.
+     *
+     * @return array{approved:int,rejected:int,pending:int,total_decided:int}
+     */
+    public function getReportSummary(User $user, Carbon $from, Carbon $to): array
+    {
+        $evaluator = $user->evaluator;
+
+        if (! $evaluator) {
+            return [
+                'approved' => 0,
+                'rejected' => 0,
+                'pending' => 0,
+                'total_decided' => 0,
+            ];
+        }
+
+        $base = Evaluation::query()
+            ->where('evaluator_id', $evaluator->id)
+            ->where('is_finalized', true)
+            ->whereBetween('evaluated_at', [$from, $to]);
+
+        $approved = (clone $base)->where('decision', Decision::Approved->value)->count();
+        $rejected = (clone $base)->where('decision', Decision::Rejected->value)->count();
+
+        return [
+            'approved' => $approved,
+            'rejected' => $rejected,
+            'pending' => $evaluator->pendingCount(),
+            'total_decided' => $approved + $rejected,
+        ];
     }
 
     /** Approve an assigned application atomically. */

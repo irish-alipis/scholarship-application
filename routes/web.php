@@ -16,6 +16,10 @@ use App\Http\Controllers\Applicant\NotificationController as ApplicantNotificati
 use App\Http\Controllers\Applicant\ProfileController as ApplicantProfileController;
 use App\Http\Controllers\Applicant\ScholarshipController as ApplicantScholarshipController;
 use App\Http\Controllers\Applicant\SearchController as ApplicantSearchController;
+use App\Http\Controllers\Evaluator\ApplicationController as EvaluatorApplicationController;
+use App\Http\Controllers\Evaluator\DashboardController as EvaluatorDashboardController;
+use App\Http\Controllers\Evaluator\EvaluationController as EvaluatorEvaluationController;
+use App\Http\Controllers\Evaluator\ReportController as EvaluatorReportController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -73,7 +77,19 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 // Evaluator pages. The Evaluator owner adds review, evaluation and report routes here.
 Route::middleware(['auth', 'role:evaluator'])->prefix('evaluator')->name('evaluator.')->group(function () {
-    Route::get('/dashboard', fn () => view('evaluator.dashboard'))->name('dashboard');
+    Route::get('/dashboard', EvaluatorDashboardController::class)->name('dashboard');
+
+    Route::get('/applications', [EvaluatorApplicationController::class, 'index'])->name('applications.index');
+    Route::get('/applications/{application}', [EvaluatorApplicationController::class, 'show'])->name('applications.show');
+    Route::get('/documents/{document}', [EvaluatorApplicationController::class, 'document'])->name('documents.show');
+
+    Route::get('/applications/{application}/evaluate', [EvaluatorEvaluationController::class, 'create'])->name('applications.evaluate');
+    Route::post('/applications/{application}/evaluate', [EvaluatorEvaluationController::class, 'store'])->name('applications.decide');
+
+    Route::get('/evaluations', [EvaluatorEvaluationController::class, 'index'])->name('evaluations.index');
+    Route::get('/evaluations/{evaluation}', [EvaluatorEvaluationController::class, 'show'])->name('evaluations.show');
+
+    Route::get('/reports/evaluations', [EvaluatorReportController::class, 'index'])->name('reports.evaluations');
 });
 
 // Applicant pages. The Applicant owner adds scholarship, application and notification routes here.
@@ -111,4 +127,4 @@ Route::middleware(['auth', 'role:applicant'])->prefix('applicant')->name('applic
     Route::post('/notifications/{notification}/unread', [ApplicantNotificationController::class, 'markAsUnread'])->name('notifications.unread');
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';
