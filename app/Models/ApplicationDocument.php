@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -29,6 +30,10 @@ class ApplicationDocument extends Model
     /** Files are private, so the link goes through a route that checks who is asking. */
     public function getUrl(): string
     {
+        if (auth()->user()?->hasRole(Role::Evaluator)) {
+            return route('evaluator.documents.show', $this);
+        }
+
         return route('applicant.documents.show', $this);
     }
 }
