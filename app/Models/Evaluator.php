@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ApplicationStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -23,5 +24,13 @@ class Evaluator extends Model
     public function evaluations(): HasMany
     {
         return $this->hasMany(Evaluation::class);
+    }
+
+    /** Count of applications assigned to this evaluator still awaiting a decision. */
+    public function pendingCount(): int
+    {
+        return $this->assignedApplications()
+            ->where('status', ApplicationStatus::UnderEvaluation->value)
+            ->count();
     }
 }

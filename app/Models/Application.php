@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 
 class Application extends Model
 {
@@ -74,6 +75,57 @@ class Application extends Model
         ]);
     }
 
+    /** Assign an evaluator and transition Submitted -> UnderEvaluation. */
+    public function startEvaluation(User|Evaluator $evaluator): void
+    {
+        $evaluatorModel = $evaluator instanceof Evaluator
+            ? $evaluator
+            : $evaluator->evaluator;
+
+        if (! $evaluatorModel) {
+            throw new DomainException('This user does not have an evaluator profile.');
+        }
+
+        if (! $this->canTransitionTo(ApplicationStatus::UnderEvaluation)) {
+            throw new DomainException(
+                "An application cannot move from {$this->status->value} to ".ApplicationStatus::UnderEvaluation->value.'.'
+            );
+        }
+
+        $this->changeStatus(ApplicationStatus::UnderEvaluation);
+        $this->assigned_evaluator_id = $evaluatorModel->id;
+        $this->assigned_at = $this->assigned_at ?? now();
+        $this->save();
+    }
+
+    /** Finalize an UnderEvaluation application as Approved. */
+    public function approve(?int $score = null, ?string $remarks = null): void
+    {
+        if (! $this->canTransitionTo(ApplicationStatus::Approved)) {
+            throw new DomainException(
+                "An application cannot move from {$this->status->value} to ".ApplicationStatus::Approved->value.'.'
+            );
+        }
+
+        $this->changeStatus(ApplicationStatus::Approved);
+        $this->decided_at = now();
+        $this->save();
+    }
+
+    /** Finalize an UnderEvaluation application as Rejected. */
+    public function reject(?int $score = null, ?string $remarks = null): void
+    {
+        if (! $this->canTransitionTo(ApplicationStatus::Rejected)) {
+            throw new DomainException(
+                "An application cannot move from {$this->status->value} to ".ApplicationStatus::Rejected->value.'.'
+            );
+        }
+
+        $this->changeStatus(ApplicationStatus::Rejected);
+        $this->decided_at = now();
+        $this->save();
+    }
+
     public function documents(): HasMany
     {
         return $this->hasMany(ApplicationDocument::class);
@@ -106,7 +158,7 @@ class Application extends Model
     }
 
     /** Required documents of the scholarship that this application has no file for yet. */
-    public function missingDocuments(): \Illuminate\Support\Collection
+    public function missingDocuments(): Collection
     {
         $uploaded = $this->documents()->pluck('required_document_id');
 
