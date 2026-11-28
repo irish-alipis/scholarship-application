@@ -4,10 +4,12 @@ namespace App\Services;
 
 use App\Enums\Action;
 use App\Enums\ApplicationStatus;
+use App\Enums\Decision;
 use App\Enums\EntityType;
 use App\Models\Applicant;
 use App\Models\Application;
 use App\Models\ApplicationDocument;
+use App\Models\Evaluation;
 use App\Models\Evaluator;
 use App\Models\Notification;
 use App\Models\RequiredDocument;
@@ -32,8 +34,7 @@ class ApplicationService
     public function __construct(
         private readonly EligibilityService $eligibility,
         private readonly AuditLogger $audit,
-    ) {
-    }
+    ) {}
 
     /** Whether the applicant may still change details and documents of this application. */
     public function canEdit(Application $application): bool
@@ -51,7 +52,7 @@ class ApplicationService
     /** Start a draft application for an open scholarship. */
     public function createDraft(Applicant $applicant, Scholarship $scholarship, User $actor): Application
     {
-        if (!ScholarshipAvailability::isOpen($scholarship)) {
+        if (! ScholarshipAvailability::isOpen($scholarship)) {
             throw new DomainException('This scholarship is not open for applications.');
         }
 
@@ -70,7 +71,7 @@ class ApplicationService
                 Action::Created,
                 EntityType::Application,
                 $application->id,
-                'Started an application for ' . $scholarship->name . '.'
+                'Started an application for '.$scholarship->name.'.'
             );
 
             return $application;
@@ -129,7 +130,7 @@ class ApplicationService
             $existing = $application->documents()->where('required_document_id', $requiredDocument->id)->first();
             $oldPath = $existing?->file_path;
 
-            $path = $file->store('application-documents/' . $application->id, 'local');
+            $path = $file->store('application-documents/'.$application->id, 'local');
 
             $document = ApplicationDocument::updateOrCreate(
                 ['application_id' => $application->id, 'required_document_id' => $requiredDocument->id],
@@ -140,7 +141,7 @@ class ApplicationService
                 Storage::disk('local')->delete($oldPath);
             }
 
-            $this->audit->log($actor, Action::Updated, EntityType::Application, $application->id, 'Uploaded ' . $requiredDocument->name . '.');
+            $this->audit->log($actor, Action::Updated, EntityType::Application, $application->id, 'Uploaded '.$requiredDocument->name.'.');
 
             return $document;
         });
@@ -164,7 +165,7 @@ class ApplicationService
             Storage::disk('local')->delete($document->file_path);
             $document->delete();
 
-            $this->audit->log($actor, Action::Updated, EntityType::Application, $application->id, 'Removed ' . $name . '.');
+            $this->audit->log($actor, Action::Updated, EntityType::Application, $application->id, 'Removed '.$name.'.');
         });
     }
 
@@ -180,7 +181,7 @@ class ApplicationService
                 throw new DomainException('Only a draft application can be submitted.');
             }
 
-            if (!ScholarshipAvailability::isOpen($locked->scholarship)) {
+            if (! ScholarshipAvailability::isOpen($locked->scholarship)) {
                 throw new DomainException('This scholarship is closed, so the application can no longer be submitted.');
             }
 
@@ -196,7 +197,7 @@ class ApplicationService
 
             $missing = $locked->missingDocuments();
             if ($missing->isNotEmpty()) {
-                throw new DomainException('Upload the required documents first: ' . $missing->pluck('name')->implode(', ') . '.');
+                throw new DomainException('Upload the required documents first: '.$missing->pluck('name')->implode(', ').'.');
             }
 
             $locked->submit($this->eligibility->check($applicant, $locked->scholarship));
@@ -206,14 +207,14 @@ class ApplicationService
                 Action::Submitted,
                 EntityType::Application,
                 $locked->id,
-                'Submitted the application for ' . $locked->scholarship->name . '.'
+                'Submitted the application for '.$locked->scholarship->name.'.'
             );
 
             Notification::create([
                 'user_id' => $actor->id,
                 'application_id' => $locked->id,
                 'title' => 'Application submitted',
-                'message' => 'Your application for ' . $locked->scholarship->name . ' was submitted and is waiting for review.',
+                'message' => 'Your application for '.$locked->scholarship->name.' was submitted and is waiting for review.',
             ]);
 
             return $locked;
@@ -226,7 +227,7 @@ class ApplicationService
         return DB::transaction(function () use ($application, $actor) {
             $locked = Application::with('scholarship')->lockForUpdate()->findOrFail($application->id);
 
-            if (!$locked->isEditable()) {
+            if (! $locked->isEditable()) {
                 throw new DomainException('This application can no longer be cancelled.');
             }
 
@@ -237,14 +238,14 @@ class ApplicationService
                 Action::Cancelled,
                 EntityType::Application,
                 $locked->id,
-                'Cancelled the application for ' . $locked->scholarship->name . '.'
+                'Cancelled the application for '.$locked->scholarship->name.'.'
             );
 
             Notification::create([
                 'user_id' => $actor->id,
                 'application_id' => $locked->id,
                 'title' => 'Application cancelled',
-                'message' => 'You cancelled your application for ' . $locked->scholarship->name . '.',
+                'message' => 'You cancelled your application for '.$locked->scholarship->name.'.',
             ]);
 
             return $locked;
@@ -263,17 +264,105 @@ class ApplicationService
             $wasAssigned ? Action::Reassigned : Action::Assigned,
             EntityType::Application,
             $application->id,
-            'Evaluator: ' . $evaluator->user->name
+            'Evaluator: '.$evaluator->user->name
         );
+    }
+
+    /** Evaluator: save an evaluation and its final application decision atomically. */
+    public function recordDecision(
+        Application $application,
+        Evaluator $evaluator,
+        int $score,
+        Decision $decision,
+        ?string $remarks,
+        ?string $rejectionReason,
+        User $actor
+    ): Evaluation {
+        return DB::transaction(function () use (
+            $application,
+            $evaluator,
+            $score,
+            $decision,
+            $remarks,
+            $rejectionReason,
+            $actor
+        ) {
+            $locked = Application::with(['applicant.user', 'scholarship'])
+                ->lockForUpdate()
+                ->findOrFail($application->id);
+
+            if ($locked->assigned_evaluator_id !== $evaluator->id) {
+                throw new DomainException('This application is not assigned to you.');
+            }
+
+            if ($locked->status !== ApplicationStatus::UnderEvaluation) {
+                throw new DomainException('Only an application under evaluation can be decided.');
+            }
+
+            if ($decision === Decision::Approved) {
+                $scholarship = Scholarship::lockForUpdate()->findOrFail($locked->scholarship_id);
+
+                if (! $scholarship->hasAvailableSlots()) {
+                    throw new DomainException('This scholarship has no available slots.');
+                }
+            }
+
+            if ($decision === Decision::Rejected && blank(trim((string) $rejectionReason))) {
+                throw new DomainException('A rejection reason is required.');
+            }
+
+            $evaluation = Evaluation::where('application_id', $locked->id)->firstOrNew([
+                'application_id' => $locked->id,
+                'evaluator_id' => $evaluator->id,
+            ]);
+
+            if ($evaluation->isFinalized()) {
+                throw new DomainException('This evaluation has already been finalized.');
+            }
+
+            $evaluation->setScore($score);
+            $evaluation->setDecision($decision);
+            $evaluation->setRemarks(blank($remarks) ? null : trim($remarks));
+            $evaluation->setRejectionReason(
+                $decision === Decision::Rejected ? trim((string) $rejectionReason) : null
+            );
+            $evaluation->save();
+            $evaluation->finalize();
+
+            if ($decision === Decision::Approved) {
+                $locked->approve($score, $remarks);
+            } else {
+                $locked->reject($score, $remarks);
+            }
+
+            $this->audit->log(
+                $actor,
+                $decision === Decision::Approved ? Action::Approved : Action::Rejected,
+                EntityType::Evaluation,
+                $evaluation->id,
+                'Evaluated application #'.$locked->id.': '.$decision->value.'.'
+            );
+
+            Notification::create([
+                'user_id' => $locked->applicant->user_id,
+                'application_id' => $locked->id,
+                'title' => 'Application '.$decision->value,
+                'message' => $decision === Decision::Approved
+                    ? 'Your application for '.$locked->scholarship->name.' was approved.'
+                    : 'Your application for '.$locked->scholarship->name.' was rejected. '.trim((string) $rejectionReason),
+            ]);
+
+            return $evaluation;
+        });
     }
 
     private function assertEditable(Application $application): void
     {
-        if (!$application->isEditable()) {
+        if (! $application->isEditable()) {
             throw new DomainException('This application can no longer be changed.');
         }
 
-        if (!ScholarshipAvailability::isOpen($application->scholarship)) {
+        if (! ScholarshipAvailability::isOpen($application->scholarship)) {
             throw new DomainException('The scholarship is closed, so the application can no longer be changed.');
         }
     }
