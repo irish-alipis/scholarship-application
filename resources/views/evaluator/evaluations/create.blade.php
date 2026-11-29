@@ -15,7 +15,7 @@
         @include('evaluator.partials.eligibility-badge', ['result' => $application->eligibility_result])
     </div>
 
-    <div class="grid grid-cols-12 gap-6">
+    <div class="grid grid-cols-12 gap-6 mb-5">
         <div class="col-span-12 xl:col-span-8">
             <div class="ev-card p-6">
                 <div class="mb-5 pb-4 border-b border-slate-100">

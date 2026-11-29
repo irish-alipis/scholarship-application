@@ -8,7 +8,7 @@
 <li class="slide__category"><span class="category-name">Monitoring</span></li>
 @include('layouts.partials.menu-item', ['label' => 'Reports', 'route' => 'evaluator.reports.evaluations', 'pattern' => 'evaluator.reports.*', 'icon' => 'chart'])
 
-<li class="slide__category"><span class="category-name">Account</span></li>
+<!-- <li class="slide__category"><span class="category-name">Account</span></li>
 @include('layouts.partials.menu-item', ['label' => 'My Profile', 'route' => 'profile.edit', 'pattern' => 'profile.*', 'icon' => 'person'])
 <li class="slide">
     <form method="POST" action="{{ route('logout') }}" class="m-0">
@@ -18,4 +18,4 @@
             <span class="side-menu__label">Logout</span>
         </button>
     </form>
-</li>
+</li> -->

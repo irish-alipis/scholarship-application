@@ -19,7 +19,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-[0.8125rem] font-medium text-slate-500 mb-1">Pending Reviews</p>
-                        <h3 class="text-[1.75rem] font-bold text-[#0B2A5B] mb-0">{{ $progress['pending'] }}</h3>
+                        <h3 class="ev-stat-value mb-0">{{ $progress['pending'] }}</h3>
                     </div>
                     <span class="ev-stat-icon bg-amber-50 text-amber-600">
                         <i class="ri-time-line"></i>
@@ -33,7 +33,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-[0.8125rem] font-medium text-slate-500 mb-1">Completed Evaluations</p>
-                        <h3 class="text-[1.75rem] font-bold text-[#0B2A5B] mb-0">{{ $progress['completed'] }}</h3>
+                        <h3 class="ev-stat-value mb-0">{{ $progress['completed'] }}</h3>
                     </div>
                     <span class="ev-stat-icon bg-emerald-50 text-emerald-600">
                         <i class="ri-check-double-line"></i>
@@ -47,7 +47,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-[0.8125rem] font-medium text-slate-500 mb-1">Total Assigned</p>
-                        <h3 class="text-[1.75rem] font-bold text-[#0B2A5B] mb-0">{{ $progress['total'] }}</h3>
+                        <h3 class="ev-stat-value mb-0">{{ $progress['total'] }}</h3>
                     </div>
                     <span class="ev-stat-icon bg-blue-50 text-[#0B2A5B]">
                         <i class="ri-file-list-3-line"></i>
@@ -61,7 +61,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div class="w-full">
                         <p class="text-[0.8125rem] font-medium text-slate-500 mb-1">Progress</p>
-                        <h3 class="text-[1.75rem] font-bold text-[#0B2A5B] mb-2">{{ $progress['progress'] }}%</h3>
+                        <h3 class="ev-stat-value mb-2">{{ $progress['progress'] }}%</h3>
                         <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
                             <div class="bg-[#0B2A5B] h-2 rounded-full" style="width: {{ $progress['progress'] }}%;"></div>
                         </div>
@@ -86,7 +86,7 @@
             </a>
         </div>
 
-        <div class="p-5 overflow-x-auto">
+        <div class="p-5 overflow-x-auto mb-5">
             <table class="table whitespace-nowrap min-w-full">
                 <thead>
                     <tr class="border-b border-slate-200 text-slate-500 text-[0.75rem] uppercase tracking-wider">
@@ -126,11 +126,11 @@
                             </td>
                             <td class="py-3 text-end">
                                 @if ($isPending)
-                                    <a href="{{ route('evaluator.applications.show', $application) }}" class="ev-btn-navy">
+                                    <a href="{{ route('evaluator.applications.show', $application) }}" class="ev-btn-navy ev-btn-action">
                                         Review
                                     </a>
                                 @else
-                                    <a href="{{ route('evaluator.applications.show', $application) }}" class="ev-btn-outline">
+                                    <a href="{{ route('evaluator.applications.show', $application) }}" class="ev-btn-outline ev-btn-action">
                                         View
                                     </a>
                                 @endif
@@ -149,7 +149,7 @@
     </div>
 
     {{-- Evaluation Reminder Info Box --}}
-    <div class="ev-info-box flex items-start gap-3">
+    <div class="ev-info-box flex items-start gap-3 mb-5">
         <i class="ri-information-line text-[1.25rem] mt-0.5 shrink-0"></i>
         <div>
             <div class="font-semibold text-[0.9rem] mb-0.5">Evaluation Reminder</div>

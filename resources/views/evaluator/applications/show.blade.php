@@ -30,7 +30,7 @@
         @endif
     </div>
 
-    <div class="grid grid-cols-12 gap-6">
+    <div class="grid grid-cols-12 gap-6 mb-5">
         <div class="col-span-12 xl:col-span-7 space-y-6">
             {{-- Applicant & Submission Snapshot --}}
             <div class="ev-card p-5">

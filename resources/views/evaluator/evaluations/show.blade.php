@@ -17,7 +17,7 @@
         </a>
     </div>
 
-    <div class="ev-card p-6 max-w-4xl">
+    <div class="ev-card p-6 max-w-4xl mb-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
             <div>
                 <h5 class="font-semibold text-[1.125rem] text-[#0B2A5B] mb-1">{{ $application->scholarship->name }}</h5>

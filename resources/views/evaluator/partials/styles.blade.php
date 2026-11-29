@@ -5,8 +5,20 @@
         --ev-surface-bg: #F4F7FB;
     }
 
-    .main-content {
+    /* .main-content {
         background-color: var(--ev-surface-bg);
+        padding:1px 20px 10px 20px;
+    } */
+
+    .page-title {
+        font-weight: 700 !important;
+    }
+
+    .ev-stat-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.2;
     }
 
     .ev-card {
@@ -38,6 +50,7 @@
     .ev-btn-navy {
         background-color: var(--ev-navy);
         color: #ffffff;
+        border: 1px solid transparent;
         border-radius: 0.5rem;
         padding: 0.45rem 0.95rem;
         font-size: 0.8125rem;
@@ -71,6 +84,10 @@
     .ev-btn-outline:hover {
         background-color: #f1f5f9;
         color: var(--ev-navy);
+    }
+
+    .ev-btn-action {
+        min-width: 5.25rem;
     }
 
     .ev-pill {

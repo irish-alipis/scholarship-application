@@ -9,20 +9,22 @@
 
 @section('content')
     <div class="ev-card mb-5 p-4">
-        <form method="GET" action="{{ route('evaluator.evaluations.index') }}" class="flex flex-wrap items-end gap-3">
-            <div class="flex-1 min-w-[200px]">
-                <label for="q" class="form-label text-[0.75rem] font-semibold text-slate-600 mb-1">Search</label>
-                <input id="q" type="search" name="q" value="{{ $filters['q'] ?? '' }}"
-                       class="form-control" placeholder="Applicant name, student no., or scholarship...">
-            </div>
+        <form method="GET" action="{{ route('evaluator.evaluations.index') }}" class="space-y-3">
+            <div class="grid grid-cols-12 gap-3">
+                <div class="col-span-12 md:col-span-8">
+                    <label for="q" class="form-label text-[0.75rem] font-semibold text-slate-600 mb-1">Search</label>
+                    <input id="q" type="search" name="q" value="{{ $filters['q'] ?? '' }}"
+                           class="form-control" placeholder="Applicant name, student no., or scholarship...">
+                </div>
 
-            <div class="w-full sm:w-44">
-                <label for="decision" class="form-label text-[0.75rem] font-semibold text-slate-600 mb-1">Decision</label>
-                <select id="decision" name="decision" class="form-control">
-                    <option value="">All Decisions</option>
-                    <option value="approved" @selected(($filters['decision'] ?? '') === 'approved')>Approved</option>
-                    <option value="rejected" @selected(($filters['decision'] ?? '') === 'rejected')>Rejected</option>
-                </select>
+                <div class="col-span-12 md:col-span-4">
+                    <label for="decision" class="form-label text-[0.75rem] font-semibold text-slate-600 mb-1">Decision</label>
+                    <select id="decision" name="decision" class="form-control">
+                        <option value="">All Decisions</option>
+                        <option value="approved" @selected(($filters['decision'] ?? '') === 'approved')>Approved</option>
+                        <option value="rejected" @selected(($filters['decision'] ?? '') === 'rejected')>Rejected</option>
+                    </select>
+                </div>
             </div>
 
             <div class="flex items-center gap-2">
@@ -32,7 +34,7 @@
         </form>
     </div>
 
-    <div class="ev-card">
+    <div class="ev-card mb-5">
         <div class="p-5 overflow-x-auto">
             <table class="table whitespace-nowrap min-w-full">
                 <thead>
@@ -61,7 +63,7 @@
                             <td class="py-3 font-semibold text-slate-800">{{ $evaluation->score }} / 100</td>
                             <td class="py-3 text-slate-600">{{ $evaluation->evaluated_at?->format('M d, Y') ?? '-' }}</td>
                             <td class="py-3 text-end">
-                                <a href="{{ route('evaluator.evaluations.show', $evaluation) }}" class="ev-btn-outline">
+                                <a href="{{ route('evaluator.evaluations.show', $evaluation) }}" class="ev-btn-outline ev-btn-action">
                                     View
                                 </a>
                             </td>

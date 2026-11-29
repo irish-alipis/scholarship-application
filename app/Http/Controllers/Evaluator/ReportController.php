@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Evaluator;
 
 use App\Http\Controllers\Controller;
+use App\Models\Evaluator;
 use App\Reports\EvaluationReport;
 use App\Reports\ReportGeneratorInterface;
 use App\Services\EvaluationService;
@@ -18,13 +19,13 @@ class ReportController extends Controller
 
     public function index(Request $request): View
     {
-        $request->validate([
+        $validated = $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
 
-        $from = Carbon::parse($request->input('from', now()->subDays(30)))->startOfDay();
-        $to = Carbon::parse($request->input('to', now()))->endOfDay();
+        $from = Carbon::parse($validated['from'] ?? now()->subDays(30))->startOfDay();
+        $to = Carbon::parse($validated['to'] ?? now())->endOfDay();
 
         $user = $request->user();
         $evaluator = $user->evaluator;
@@ -39,7 +40,7 @@ class ReportController extends Controller
         ]);
     }
 
-    private function makeReport(?\App\Models\Evaluator $evaluator): ReportGeneratorInterface
+    private function makeReport(?Evaluator $evaluator): ReportGeneratorInterface
     {
         return new EvaluationReport($evaluator);
     }

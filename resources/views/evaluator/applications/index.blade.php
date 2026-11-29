@@ -9,31 +9,33 @@
 
 @section('content')
     <div class="ev-card mb-5 p-4">
-        <form method="GET" action="{{ route('evaluator.applications.index') }}" class="flex flex-wrap items-end gap-3">
-            <div class="flex-1 min-w-[200px]">
-                <label for="q" class="form-label text-[0.75rem] font-semibold text-slate-600 mb-1">Search</label>
-                <input id="q" type="search" name="q" value="{{ $filters['q'] ?? '' }}"
-                       class="form-control" placeholder="Applicant name, student no., or scholarship...">
-            </div>
+        <form method="GET" action="{{ route('evaluator.applications.index') }}" class="space-y-3">
+            <div class="grid grid-cols-12 gap-3">
+                <div class="col-span-12 md:col-span-6">
+                    <label for="q" class="form-label text-[0.75rem] font-semibold text-slate-600 mb-1">Search</label>
+                    <input id="q" type="search" name="q" value="{{ $filters['q'] ?? '' }}"
+                           class="form-control" placeholder="Applicant name, student no., or scholarship...">
+                </div>
 
-            <div class="w-full sm:w-44">
-                <label for="status" class="form-label text-[0.75rem] font-semibold text-slate-600 mb-1">Status</label>
-                <select id="status" name="status" class="form-control">
-                    <option value="">All Statuses</option>
-                    <option value="pending" @selected(($filters['status'] ?? '') === 'pending')>Pending Review</option>
-                    <option value="completed" @selected(($filters['status'] ?? '') === 'completed')>Completed</option>
-                    <option value="approved" @selected(($filters['status'] ?? '') === 'approved')>Approved</option>
-                    <option value="rejected" @selected(($filters['status'] ?? '') === 'rejected')>Rejected</option>
-                </select>
-            </div>
+                <div class="col-span-12 md:col-span-3">
+                    <label for="status" class="form-label text-[0.75rem] font-semibold text-slate-600 mb-1">Status</label>
+                    <select id="status" name="status" class="form-control">
+                        <option value="">All Statuses</option>
+                        <option value="pending" @selected(($filters['status'] ?? '') === 'pending')>Pending Review</option>
+                        <option value="completed" @selected(($filters['status'] ?? '') === 'completed')>Completed</option>
+                        <option value="approved" @selected(($filters['status'] ?? '') === 'approved')>Approved</option>
+                        <option value="rejected" @selected(($filters['status'] ?? '') === 'rejected')>Rejected</option>
+                    </select>
+                </div>
 
-            <div class="w-full sm:w-44">
-                <label for="eligibility" class="form-label text-[0.75rem] font-semibold text-slate-600 mb-1">Eligibility</label>
-                <select id="eligibility" name="eligibility" class="form-control">
-                    <option value="">All Eligibility</option>
-                    <option value="eligible" @selected(($filters['eligibility'] ?? '') === 'eligible')>Eligible</option>
-                    <option value="ineligible" @selected(($filters['eligibility'] ?? '') === 'ineligible')>Ineligible</option>
-                </select>
+                <div class="col-span-12 md:col-span-3">
+                    <label for="eligibility" class="form-label text-[0.75rem] font-semibold text-slate-600 mb-1">Eligibility</label>
+                    <select id="eligibility" name="eligibility" class="form-control">
+                        <option value="">All Eligibility</option>
+                        <option value="eligible" @selected(($filters['eligibility'] ?? '') === 'eligible')>Eligible</option>
+                        <option value="ineligible" @selected(($filters['eligibility'] ?? '') === 'ineligible')>Ineligible</option>
+                    </select>
+                </div>
             </div>
 
             <div class="flex items-center gap-2">
@@ -49,7 +51,7 @@
         $nextDir = ($sort === 'applicant' && $direction === 'asc') ? 'desc' : 'asc';
     @endphp
 
-    <div class="ev-card">
+    <div class="ev-card mb-5">
         <div class="p-5 overflow-x-auto">
             <table class="table whitespace-nowrap min-w-full">
                 <thead>
@@ -92,9 +94,9 @@
                             </td>
                             <td class="py-3 text-end">
                                 @if ($isPending)
-                                    <a href="{{ route('evaluator.applications.show', $application) }}" class="ev-btn-navy">Review</a>
+                                    <a href="{{ route('evaluator.applications.show', $application) }}" class="ev-btn-navy ev-btn-action">Review</a>
                                 @else
-                                    <a href="{{ route('evaluator.applications.show', $application) }}" class="ev-btn-outline">View</a>
+                                    <a href="{{ route('evaluator.applications.show', $application) }}" class="ev-btn-outline ev-btn-action">View</a>
                                 @endif
                             </td>
                         </tr>
