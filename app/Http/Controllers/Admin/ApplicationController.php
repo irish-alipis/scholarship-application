@@ -17,9 +17,18 @@ class ApplicationController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate(['q' => ['nullable', 'string', 'max:100']]);
+
         $applications = Application::with(['applicant.user', 'scholarship', 'evaluator.user'])
             ->where('status', '!=', ApplicationStatus::Draft->value)
-            ->when($request->status, fn($q, $status) => $q->where('status', $status))
+            ->when($request->status, fn ($q, $status) => $q->where('status', $status))
+            ->when($request->q, function ($query, $term) {
+                $query->where(function ($q) use ($term) {
+                    $q->whereHas('applicant.user', fn ($u) => $u->where('name', 'like', "%{$term}%"))
+                        ->orWhereHas('applicant', fn ($a) => $a->where('student_no', 'like', "%{$term}%"))
+                        ->orWhereHas('scholarship', fn ($s) => $s->where('name', 'like', "%{$term}%"));
+                });
+            })
             ->latest('submitted_at')
             ->paginate(10)
             ->withQueryString();
@@ -46,7 +55,7 @@ class ApplicationController extends Controller
         ]);
 
         $evaluators = Evaluator::with('user')
-            ->whereHas('user', fn($q) => $q
+            ->whereHas('user', fn ($q) => $q
                 ->where('status', AccountStatus::Active->value)
                 ->where('role', Role::Evaluator->value))
             ->get();
@@ -54,13 +63,13 @@ class ApplicationController extends Controller
         return view('Admin.applications.show', compact('application', 'evaluators'));
     }
 
-    public function assign(Request $request, Application $application)
+    public function assign(Request $request, Application $application, AuditLogger $audit)
     {
         $data = $request->validate([
             'evaluator_id' => ['required', 'exists:evaluators,id'],
         ]);
 
-        if (!in_array($application->status, [ApplicationStatus::Submitted, ApplicationStatus::UnderEvaluation], true)) {
+        if (! in_array($application->status, [ApplicationStatus::Submitted, ApplicationStatus::UnderEvaluation], true)) {
             return back()->with('error', 'Only submitted or under-evaluation applications can be assigned.');
         }
 
@@ -82,8 +91,8 @@ class ApplicationController extends Controller
 
         $application->assignTo($evaluator);
 
-        app(AuditLogger::class)->log(
-            auth()->user(),
+        $audit->log(
+            $request->user(),
             $wasAssigned ? Action::Reassigned : Action::Assigned,
             EntityType::Application,
             $application->id,

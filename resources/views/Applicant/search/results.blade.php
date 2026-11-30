@@ -8,10 +8,6 @@
 @endpush
 
 @section('content')
-    <form method="GET" action="{{ route('applicant.search') }}" class="ap-filters">
-        <input type="search" name="q" value="{{ $term }}" class="form-control" placeholder="Search scholarships, applications and notifications..." autofocus>
-        <button type="submit" class="ti-btn ti-btn-primary-full">Search</button>
-    </form>
 
     @if ($term === '')
         <div class="ap-note ap-note-info">Type a scholarship name, an application status such as "approved", or a word from a notification.</div>
