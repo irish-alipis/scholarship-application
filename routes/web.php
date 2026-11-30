@@ -55,7 +55,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/evaluator-requests/{user}/reject', [EvaluatorRequestController::class, 'reject'])->name('evaluator-requests.reject');
 
     // scholarship management
-    Route::resource('scholarships', ScholarshipController::class)->except(['destroy']);
+    Route::resource('scholarships', ScholarshipController::class);
     Route::patch('/scholarships/{scholarship}/status', [ScholarshipController::class, 'updateStatus'])->name('scholarships.status');
     Route::post('/scholarships/{scholarship}/requirements', [ScholarshipRequirementController::class, 'store'])->name('scholarships.requirements.store');
     Route::delete('/scholarships/{scholarship}/requirements/{requirement}', [ScholarshipRequirementController::class, 'destroy'])->name('scholarships.requirements.destroy');
@@ -70,6 +70,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // reports management
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
+    Route::get('/reports/print', [ReportController::class, 'print'])->name('reports.print');
 
     // audit logs
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');

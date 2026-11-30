@@ -14,6 +14,7 @@ enum Action: string
     case Approved = 'approved';
     case Rejected = 'rejected';
     case Cancelled = 'cancelled';
+    case Deleted = 'deleted';
 
     public function label(): string
     {

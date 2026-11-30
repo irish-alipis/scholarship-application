@@ -60,6 +60,11 @@ class Scholarship extends Model
         return $taken < $this->slots;
     }
 
+    public function canBeDeleted(): bool 
+    {
+        return ! $this->applications()->exists();
+    }
+
     public function open(): bool
     {
         if ($this->deadline->isPast()) {

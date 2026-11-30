@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Scholarship;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 
@@ -107,5 +108,32 @@ class ScholarshipController extends Controller
         );
 
         return back()->with('success', 'Status updated.');
+    }
+
+    public function destroy(Scholarship $scholarship)
+    {
+        if (!$scholarship->canBeDeleted()) {
+            return back()->with('error', 'Cannot delete a scholarship that already has applications. Close it instead.');
+        }
+
+        $name = $scholarship->name;
+        $id = $scholarship->id;
+
+        DB::transaction(function () use ($scholarship) {
+            $scholarship->requirements()->delete();
+            $scholarship->requiredDocuments()->delete();
+            $scholarship->delete();
+        });
+
+        app(AuditLogger::class)->log(
+            auth()->user(),
+            Action::Deleted,
+            EntityType::Scholarship,
+            $id,
+            'Deleted scholarship ' . $name
+        );
+
+        return redirect()->route('admin.scholarships.index')
+            ->with('success', 'Scholarship deleted.');
     }
 }
