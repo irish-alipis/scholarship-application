@@ -47,6 +47,8 @@ Route::middleware(['auth', 'role:admin,evaluator,applicant'])->group(function ()
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
 
+    Route::get('/search', \App\Http\Controllers\Admin\SearchController::class)->name('search');
+
     Route::resource('/users', UserController::class)->except(['show', 'destroy']);
     Route::patch('/users/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
 
@@ -78,6 +80,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 // Evaluator pages. The Evaluator owner adds review, evaluation and report routes here.
 Route::middleware(['auth', 'role:evaluator'])->prefix('evaluator')->name('evaluator.')->group(function () {
     Route::get('/dashboard', EvaluatorDashboardController::class)->name('dashboard');
+
+    Route::get('/search', \App\Http\Controllers\Evaluator\SearchController::class)->name('search');
 
     Route::get('/applications', [EvaluatorApplicationController::class, 'index'])->name('applications.index');
     Route::get('/applications/{application}', [EvaluatorApplicationController::class, 'show'])->name('applications.show');
