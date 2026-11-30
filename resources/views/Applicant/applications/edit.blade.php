@@ -107,13 +107,13 @@
                                 <form method="POST" action="{{ route('applicant.applications.documents.store', [$application, $required]) }}" enctype="multipart/form-data" class="ap-actions">
                                     @csrf
                                     <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control" style="max-width:15rem;" required>
-                                    <button type="submit" class="ti-btn ti-btn-sm ti-btn-light">{{ $uploaded ? 'Replace' : 'Upload' }}</button>
+                                    <button type="submit" class="ti-btn ti-btn-sm ti-btn-light ap-btn">{{ $uploaded ? 'Replace' : 'Upload' }}</button>
                                 </form>
                                 @if ($uploaded && ($isDraft || ! $required->is_required))
                                     <form method="POST" action="{{ route('applicant.applications.documents.destroy', [$application, $uploaded]) }}" onsubmit="return confirm('Remove this file?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="ti-btn ti-btn-sm ti-btn-danger-full">Remove</button>
+                                        <button type="submit" class="ti-btn ti-btn-sm ti-btn-danger-full ap-btn">Remove</button>
                                     </form>
                                 @endif
                             </span>

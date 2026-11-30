@@ -12,6 +12,7 @@
     .ap-row > span:first-child { color: #8c9097; }
     .ap-filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
     .ap-filters .form-control { max-width: 16rem; }
+    .ap-btn { white-space: nowrap; flex-shrink: 0; width: auto !important; min-width: 6rem; padding-inline: 1rem !important; }
     .ap-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
     .ap-note { padding: .75rem 1rem; border-radius: .375rem; font-size: .875rem; margin-bottom: 1rem; border: 1px solid transparent; }
     .ap-note-ok { background: #e6f6ec; color: #146c43; border-color: #b7e4c7; }
