@@ -57,7 +57,7 @@ class ReportController extends Controller
             ->pluck('total', 'status');
 
         $byScholarship = Scholarship::withCount([
-            'applications' => fn ($q) => $q->where('status', '!=', ApplicationStatus::Draft->value),
+            'applications' => fn($q) => $q->where('status', '!=', ApplicationStatus::Draft->value),
         ])->get();
 
         $evaluationStats = [
@@ -69,7 +69,14 @@ class ReportController extends Controller
         ];
 
         return view('Admin.reports.index', compact(
-            'rows', 'title', 'from', 'to', 'totals', 'statusCounts', 'byScholarship', 'evaluationStats'
+            'rows',
+            'title',
+            'from',
+            'to',
+            'totals',
+            'statusCounts',
+            'byScholarship',
+            'evaluationStats'
         ));
     }
 
@@ -95,5 +102,16 @@ class ReportController extends Controller
 
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv']);
+    }
+
+    public function print(Request $request)
+    {
+        [$from, $to] = $this->range($request);
+
+        $generator = $this->generator($request->input('type'));
+        $rows = $generator->generate($from, $to);
+        $title = $generator->getTitle();
+
+        return view('Admin.reports.print', compact('rows', 'title', 'from', 'to'));
     }
 }
