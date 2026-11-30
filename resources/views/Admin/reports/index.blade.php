@@ -114,8 +114,12 @@
     <div class="box custom-box">
         <div class="box-header flex justify-between">
             <div class="box-title">{{ $title }}</div>
-            <a href="{{ route('admin.reports.export', request()->query()) }}"
-                class="ti-btn ti-btn-success !py-1 !px-2 !text-[0.75rem]">Download CSV</a>
+            <div class="flex gap-2">
+                <a href="{{ route('admin.reports.print', request()->query()) }}" target="_blank"
+                    class="ti-btn ti-btn-info !py-1 !px-2 !text-[0.75rem]">Print</a>
+                <a href="{{ route('admin.reports.export', request()->query()) }}"
+                    class="ti-btn ti-btn-success !py-1 !px-2 !text-[0.75rem]">Download CSV</a>
+            </div>
         </div>
         <div class="box-body">
             <form method="GET" action="{{ route('admin.reports.index') }}" class="mb-4">
