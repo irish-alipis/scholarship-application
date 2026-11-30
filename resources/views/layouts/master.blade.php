@@ -27,6 +27,212 @@
     <!-- Sweet Alert -->
     <link rel="stylesheet" href="{{ asset('backend/assets/libs/sweetalert2/sweetalert2.min.css') }}">
 
+    <style>
+        html:not(.dark) .content,
+        html:not(.dark) .main-content {
+            min-height: calc(100vh - 4rem);
+            background: radial-gradient(900px 500px at 100% 0%, rgba(100, 160, 255, .65), transparent 75%), radial-gradient(850px 650px at 0% 0%, rgba(145, 80, 255, .55), transparent 75%), radial-gradient(850px 650px at 0% 100%, rgba(145, 80, 255, .55), transparent 75%), radial-gradient(900px 500px at 100% 100%, rgba(100, 160, 255, .65), transparent 75%), #eef3fc;
+            background-attachment: fixed;
+        }
+
+        html.dark .content,
+        html.dark .main-content {
+            min-height: calc(100vh - 4rem);
+            background: radial-gradient(900px 500px at 100% 0%, rgba(95, 166, 234, .65), transparent 75%), radial-gradient(850px 650px at 0% 0%, rgba(107, 75, 184, .55), transparent 75%), radial-gradient(850px 650px at 0% 100%, rgba(107, 75, 184, .55), transparent 75%), radial-gradient(900px 500px at 100% 100%, rgba(95, 166, 234, .65), transparent 75%), linear-gradient(180deg, #0d1537 0%, #17235a 55%, #25358a 100%);
+            background-attachment: fixed;
+        }
+
+        html.dark .content,
+        html.dark .content *,
+        html.dark .main-content,
+        html.dark .main-content * {
+            color: #ffffff !important;
+        }
+
+        html:not(.dark) .main-content .box,
+        html:not(.dark) .main-content .card,
+        html:not(.dark) .main-content .ev-card,
+        html:not(.dark) .main-content .ev-stat-card {
+            background-color: #ffffff !important;
+            border-color: #e5eaf4 !important;
+            color: #0c1f52;
+        }
+
+        html.dark .main-content .box,
+        html.dark .main-content .card,
+        html.dark .main-content .ev-card,
+        html.dark .main-content .ev-stat-card {
+            background-color: #111d43 !important;
+            border: 1px solid rgba(160, 180, 255, .18) !important;
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+        }
+
+        html.dark .main-content .ev-info-box {
+            background: linear-gradient(90deg, rgba(40, 52, 140, .95), rgba(30, 50, 130, .9)) !important;
+            border: 1px solid rgba(140, 165, 255, .7) !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .ev-stat-icon {
+            background-color: #0e1c3e !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .ev-pill-green,
+        html.dark .main-content .ap-badge-green,
+        html.dark .main-content .ap-step-done {
+            background-color: #176345 !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .ev-pill-amber,
+        html.dark .main-content .ap-badge-amber,
+        html.dark .main-content .ap-step-now {
+            background-color: #805711 !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .ev-pill-grey,
+        html.dark .main-content .ap-badge-grey,
+        html.dark .main-content .badge {
+            background-color: #384774 !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .ev-pill-red,
+        html.dark .main-content .ap-badge-red,
+        html.dark .main-content .ap-step-bad {
+            background-color: #7d2c37 !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .ev-pill-navy,
+        html.dark .main-content .ap-badge-blue {
+            background-color: #254c9a !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .box-header,
+        html.dark .main-content .box-body,
+        html.dark .main-content .card-header,
+        html.dark .main-content .card-body,
+        html.dark .main-content .card-footer {
+            background-color: transparent !important;
+            color: #ffffff;
+        }
+
+        html.dark .main-content .box-title,
+        html.dark .main-content .box h1,
+        html.dark .main-content .box h2,
+        html.dark .main-content .box h3,
+        html.dark .main-content .box h4,
+        html.dark .main-content .card h1,
+        html.dark .main-content .card h2,
+        html.dark .main-content .card h3,
+        html.dark .main-content .card h4,
+        html.dark .main-content .ev-card h1,
+        html.dark .main-content .ev-card h2,
+        html.dark .main-content .ev-card h3,
+        html.dark .main-content .ev-card h4 {
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .text-textmuted,
+        html.dark .main-content .text-slate-500,
+        html.dark .main-content .text-slate-600,
+        html.dark .main-content .text-slate-700 {
+            color: #c6d0ee !important;
+        }
+
+        html.dark .main-content .table,
+        html.dark .main-content .table th,
+        html.dark .main-content .table td {
+            background-color: transparent !important;
+            color: #e6ebff;
+            border-color: rgba(160, 180, 255, .16) !important;
+        }
+
+        html.dark .main-content .form-control,
+        html.dark .main-content select,
+        html.dark .main-content textarea {
+            background-color: #0d1738 !important;
+            border-color: rgba(160, 180, 255, .25) !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .form-control::placeholder,
+        html.dark .main-content textarea::placeholder {
+            color: #c6d0ee;
+        }
+
+        html.dark .main-content .ti-btn-light,
+        html.dark .main-content .btn-light,
+        html.dark .main-content .ev-btn-outline {
+            background-color: #1b2a5a !important;
+            border: 1px solid rgba(220, 230, 255, .65) !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .ti-btn-light:hover,
+        html.dark .main-content .btn-light:hover,
+        html.dark .main-content .ev-btn-outline:hover {
+            background-color: #293d78 !important;
+        }
+
+        html.dark .main-content .ti-btn-primary,
+        html.dark .main-content .ti-btn-primary-full,
+        html.dark .main-content .btn-primary,
+        html.dark .main-content .ev-btn-navy {
+            background-color: #1a6bff !important;
+            border-color: #1a6bff !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .ti-btn-success,
+        html.dark .main-content .ti-btn-success-full,
+        html.dark .main-content .btn-success {
+            background-color: #147d56 !important;
+            border-color: #39b987 !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .ti-btn-danger,
+        html.dark .main-content .ti-btn-danger-full,
+        html.dark .main-content .btn-danger {
+            background-color: #9e343b !important;
+            border-color: #e87979 !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .ti-btn-warning,
+        html.dark .main-content .ti-btn-warning-full,
+        html.dark .main-content .btn-warning {
+            background-color: #8a5a12 !important;
+            border-color: #e6b64c !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .dropdown-menu,
+        html.dark .main-content .ti-dropdown-menu {
+            background-color: #111d43 !important;
+            border-color: rgba(160, 180, 255, .3) !important;
+            color: #ffffff !important;
+        }
+
+        html.dark .main-content .form-check-input {
+            background-color: #0d1738;
+            border-color: rgba(220, 230, 255, .65);
+        }
+
+        html:not(.dark) .main-content .form-control,
+        html:not(.dark) .main-content select,
+        html:not(.dark) .main-content textarea {
+            background-color: #ffffff;
+            color: #0c1f52;
+        }
+    </style>
+
     @stack('styles')
 </head>
 

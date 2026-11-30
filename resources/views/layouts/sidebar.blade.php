@@ -1,18 +1,82 @@
 {{-- Sidebar shared by all roles. The menu items come from layouts/menus/<role>.blade.php --}}
+<style>
+    .app-sidebar,
+    .app-sidebar .main-sidebar,
+    .app-sidebar .main-sidebar-header {
+        background: #0e1c3e !important;
+    }
+
+    .app-sidebar {
+        border: 0 !important;
+    }
+
+    .app-sidebar .main-sidebar-header {
+        padding: 0 !important;
+        border: 0 !important;
+    }
+
+    .app-sidebar .main-sidebar-header .header-logo {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        padding: 0 !important;
+        background-color: #0e1c3e !important;
+    }
+
+    .app-sidebar .main-sidebar-header .sidebar-brand-logo {
+        display: block !important;
+        width: auto;
+        max-width: 100%;
+        height: 2rem;
+        object-fit: contain;
+    }
+
+    .app-sidebar .slide__category,
+    .app-sidebar .category-name {
+        color: #e6ebf7;
+    }
+
+    .app-sidebar .side-menu__item,
+    .app-sidebar .side-menu__item .side-menu__icon,
+    .app-sidebar .side-menu__item .side-menu__label {
+        color: #e6ebf7;
+        fill: #e6ebf7;
+    }
+
+    .app-sidebar .side-menu__item:hover {
+        background: rgba(255, 255, 255, .07);
+    }
+
+    .app-sidebar .side-menu__item.active,
+    .app-sidebar .side-menu__item.active:hover {
+        border-radius: 0 !important;
+        background: #1f5fd1;
+        color: #ffffff;
+        fill: #ffffff;
+    }
+
+    .app-sidebar .side-menu__item.active .side-menu__icon,
+    .app-sidebar .side-menu__item.active .side-menu__label,
+    .app-sidebar .side-menu__item.active:hover .side-menu__icon,
+    .app-sidebar .side-menu__item.active:hover .side-menu__label {
+        color: #ffffff !important;
+        fill: #ffffff !important;
+    }
+
+    .app-sidebar .side-menu__item.active::before {
+        display: none;
+        content: none;
+    }
+</style>
+
 @php $sidebarUser = auth()->user(); @endphp
 
 <!-- Start::main-sidebar-header -->
-<div class="main-sidebar-header">
+<div class="main-sidebar-header" style="background-color: #0e1c3e !important;">
     <a href="{{ route('dashboard') }}" class="header-logo">
-        <div class="main-sidebar-header">
-    <a href="{{ route('dashboard') }}" class="header-logo">
-        <img src="{{ asset('backend/assets/images/brand-logos/desktop-logo.png') }}"  alt="logo" class="desktop-logo">
-        <img src="{{ asset('backend/assets/images/brand-logos/toggle-logo.png') }}"   alt="logo" class="toggle-logo">
-        <img src="{{ asset('backend/assets/images/brand-logos/desktop-dark.png') }}"  alt="logo" class="desktop-dark">
-        <img src="{{ asset('backend/assets/images/brand-logos/toggle-dark.png') }}"   alt="logo" class="toggle-dark">
-        <img src="{{ asset('backend/assets/images/brand-logos/desktop-white.png') }}" alt="logo" class="desktop-white">
-    </a>
-</div>
+        <img src="{{ asset('backend/assets/images/brand-logos/desktop-sidebar.png') }}" alt="ScholarPath" class="sidebar-brand-logo">
     </a>
 </div>
 <!-- End::main-sidebar-header -->
