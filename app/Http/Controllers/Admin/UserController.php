@@ -4,92 +4,133 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\AccountStatus;
 use App\Enums\Action;
-use App\Enums\ApplicationStatus;
 use App\Enums\EntityType;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
-use App\Models\Application;
-use App\Models\Evaluator;
+use App\Models\User;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $applications = Application::with(['applicant.user', 'scholarship', 'evaluator.user'])
-            ->where('status', '!=', ApplicationStatus::Draft->value)
-            ->when($request->status, fn($q, $status) => $q->where('status', $status))
-            ->latest('submitted_at')
+        $users = User::query()
+            ->whereNotIn('status', [
+                AccountStatus::Pending->value,
+                AccountStatus::Rejected->value,
+            ])
+            ->when($request->role, fn($q, $role) => $q->where('role', $role))
+            ->orderBy('id')
             ->paginate(10)
             ->withQueryString();
 
-        $counts = [
-            'pending' => Application::whereIn('status', [
-                ApplicationStatus::Submitted->value,
-                ApplicationStatus::UnderEvaluation->value,
-            ])->count(),
-            'approved' => Application::where('status', ApplicationStatus::Approved->value)->count(),
-            'rejected' => Application::where('status', ApplicationStatus::Rejected->value)->count(),
-        ];
-
-        return view('Admin.applications.index', compact('applications', 'counts'));
-    }
-
-    public function show(Application $application)
-    {
-        $application->load([
-            'applicant.user',
-            'scholarship',
-            'evaluator.user',
-            'documents.requiredDocument',
-        ]);
-
-        $evaluators = Evaluator::with('user')
-            ->whereHas('user', fn($q) => $q
-                ->where('status', AccountStatus::Active->value)
-                ->where('role', Role::Evaluator->value))
+        $pendingRequests = User::where('role', Role::Evaluator->value)
+            ->where('status', AccountStatus::Pending->value)
+            ->latest()
             ->get();
 
-        return view('Admin.applications.show', compact('application', 'evaluators'));
+        return view('Admin.users.index', compact('users', 'pendingRequests'));
     }
 
-    public function assign(Request $request, Application $application)
+    public function create()
+    {
+        return view('Admin.users.create');
+    }
+
+
+    public function store(Request $request)
     {
         $data = $request->validate([
-            'evaluator_id' => ['required', 'exists:evaluators,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'role' => ['required', Rule::enum(Role::class)],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        if (!in_array($application->status, [ApplicationStatus::Submitted, ApplicationStatus::UnderEvaluation], true)) {
-            return back()->with('error', 'Only submitted or under-evaluation applications can be assigned.');
+        $data['password'] = Hash::make($data['password']);
+        $data['status'] = AccountStatus::Active;
+
+        $user = User::create($data);
+        app(AuditLogger::class)->log(auth()->user(), Action::Created, EntityType::User, $user->id, 'Created user ' . $user->email);
+
+        if ($user->role === Role::Evaluator) {
+            \App\Models\Evaluator::firstOrCreate(
+                ['user_id' => $user->id],
+                ['employee_no' => 'EMP-' . str_pad($user->id, 4, '0', STR_PAD_LEFT)]
+            );
         }
 
-        $evaluator = Evaluator::with('user')->findOrFail($data['evaluator_id']);
+        return redirect()->route('admin.users.index')->with('success', 'User created.');
+    }
 
-        if ($evaluator->user->status !== AccountStatus::Active) {
-            return back()->with('error', 'That evaluator account is not active.');
+    public function edit(User $user)
+    {
+        return view('Admin.users.edit', compact('user'));
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'role' => ['required', Rule::enum(Role::class)],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        if (empty($data['password'])) {
+            unset($data['password']); // blank, which keeps the old password
+        } else {
+            $data['password'] = Hash::make($data['password']);
         }
 
-        if ($evaluator->user->role !== Role::Evaluator) {
-            return back()->with('error', 'That user is not an evaluator.');
+        $newRole = Role::from($data['role']);
+        unset($data['role']);
+
+        $user->update($data);
+
+        if ($user->role !== $newRole) {
+            $user->changeRole($newRole);
         }
 
-        if ((int) $application->assigned_evaluator_id === $evaluator->id) {
-            return back()->with('error', 'This evaluator is already assigned.');
+        app(AuditLogger::class)->log(auth()->user(), Action::Updated, EntityType::User, $user->id, 'Updated user ' . $user->email);
+
+        return redirect()->route('admin.users.index')->with('success', 'User updated.');
+    }
+
+    public function updateStatus(Request $request, User $user)
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['active', 'suspended', 'deactivated'])],
+        ]);
+
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'You cannot change your own status.');
         }
 
-        $wasAssigned = $application->assigned_evaluator_id !== null;
+        match ($data['status']) {
+            'active' => $user->activate(),
+            'suspended' => $user->suspend(),
+            'deactivated' => $user->deactivate(),
+        };
 
-        $application->assignTo($evaluator);
+        if ($user->role === Role::Evaluator && $data['status'] === 'active') {
+            \App\Models\Evaluator::firstOrCreate(
+                ['user_id' => $user->id],
+                ['employee_no' => 'EMP-' . str_pad($user->id, 4, '0', STR_PAD_LEFT)]
+            );
+        }
 
         app(AuditLogger::class)->log(
             auth()->user(),
-            $wasAssigned ? Action::Reassigned : Action::Assigned,
-            EntityType::Application,
-            $application->id,
-            'Evaluator: ' . $evaluator->user->name
+            $data['status'] === 'deactivated' ? Action::Deactivated : Action::Updated,
+            EntityType::User,
+            $user->id,
+            'Status of ' . $user->email . ' set to ' . $data['status']
         );
 
-        return back()->with('success', $wasAssigned ? 'Application reassigned.' : 'Application assigned.');
+        return back()->with('success', 'Status updated.');
     }
 }
