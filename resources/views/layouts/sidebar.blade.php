@@ -57,6 +57,22 @@
         fill: #ffffff;
     }
 
+    html.dark .app-sidebar .side-menu__item.active,
+    html.dark .app-sidebar .side-menu__item.active:hover {
+        border-radius: 0 !important;
+        background: #3b82f6 !important;
+        color: #ffffff !important;
+        fill: #ffffff !important;
+    }
+
+    html.dark .app-sidebar .side-menu__item.active .side-menu__label,
+    html.dark .app-sidebar .side-menu__item.active .side-menu__icon,
+    html.dark .app-sidebar .side-menu__item.active:hover .side-menu__label,
+    html.dark .app-sidebar .side-menu__item.active:hover .side-menu__icon {
+        color: #ffffff !important;
+        fill: #ffffff !important;
+    }
+
     .app-sidebar .side-menu__item.active .side-menu__icon,
     .app-sidebar .side-menu__item.active .side-menu__label,
     .app-sidebar .side-menu__item.active:hover .side-menu__icon,
