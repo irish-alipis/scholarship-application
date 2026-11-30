@@ -41,8 +41,8 @@
     .app-sidebar .side-menu__item,
     .app-sidebar .side-menu__item .side-menu__icon,
     .app-sidebar .side-menu__item .side-menu__label {
-        color: #e6ebf7;
-        fill: #e6ebf7;
+        color: #ffffff !important; 
+        fill: #ffffff !important;
     }
 
     .app-sidebar .side-menu__item:hover {
