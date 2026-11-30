@@ -45,16 +45,16 @@
                             @endif
                         </span>
                     </span>
-                    <span class="ap-actions">
+                    <span class="ap-actions" style="flex-shrink:0; margin-left:20px;">
                         @if ($notification->is_read)
                             <form method="POST" action="{{ route('applicant.notifications.unread', $notification) }}">
                                 @csrf
-                                <button type="submit" class="ti-btn ti-btn-sm ti-btn-light">Mark as unread</button>
+                                <button type="submit" class="ti-btn ti-btn-sm ti-btn-light" style="min-width:140px; white-space:nowrap; justify-content:center;">Mark as unread</button>
                             </form>
                         @else
                             <form method="POST" action="{{ route('applicant.notifications.read', $notification) }}">
                                 @csrf
-                                <button type="submit" class="ti-btn ti-btn-sm ti-btn-light">Mark as read</button>
+                                <button type="submit" class="ti-btn ti-btn-sm ti-btn-light" style="min-width:140px; white-space:nowrap; justify-content:center;">Mark as read</button>
                             </form>
                         @endif
                     </span>
