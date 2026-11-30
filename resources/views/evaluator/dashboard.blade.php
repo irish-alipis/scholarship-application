@@ -63,7 +63,7 @@
                         <p class="text-[0.8125rem] font-medium text-slate-500 mb-1">Progress</p>
                         <h3 class="ev-stat-value mb-2">{{ $progress['progress'] }}%</h3>
                         <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                            <div class="bg-[#0B2A5B] h-2 rounded-full" style="width: {{ $progress['progress'] }}%;"></div>
+                            <div class="bg-[#0B2A5B] h-2 rounded-full" @style(['width: ' . $progress['progress'] . '%'])></div>
                         </div>
                     </div>
                     <span class="ev-stat-icon bg-slate-100 text-[#0B2A5B] shrink-0">
